@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devidass Confectionery & Bakers | 3D Experience</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        choc: '#3E2723',
+                        gold: '#F59E0B',
+                        goldDark: '#D97706',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    boxShadow: {
+                        '3d': '0 10px 30px -5px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.2)',
+                        '3d-hover': '0 20px 40px -5px rgba(0, 0, 0, 0.4), 0 8px 16px -4px rgba(0, 0, 0, 0.3)',
+                        '3d-btn': '0 6px 0 #b45309',
+                        '3d-btn-active': '0 0px 0 #b45309'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 3D Card Setup */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        
+        .tilt-card {
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+            will-change: transform;
+        }
+        
+        /* Background Parallax */
+        .parallax-bg {
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Custom Scrollbar */
+        #cart-items::-webkit-scrollbar { width: 6px; }
+        #cart-items::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 4px; }
+        
+        .floating-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 50;
+            transition: bottom 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-cream text-choc font-sans antialiased relative overflow-x-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-3d opacity-0 transition-all duration-300 pointer-events-none z-[70] font-bold">
+        Item added to cart!
+    </div>
+
+    <!-- Navigation (Glassmorphism) -->
+    <nav class="glass fixed w-full z-40 shadow-3d transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer transform hover:scale-105 transition">
+                    <i class="fa-solid fa-cake-candles text-gold text-3xl drop-shadow-md"></i>
+                    <div>
+                        <h1 class="font-serif font-bold text-xl leading-tight text-choc">Devidass</h1>
+                        <p class="text-xs tracking-widest uppercase text-gray-500">Confectionery & Bakers</p>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex space-x-8 items-center font-semibold">
+                    <a href="#home" class="hover:text-gold transition transform hover:-translate-y-1">Home</a>
+                    <a href="#menu" class="hover:text-gold transition transform hover:-translate-y-1">Menu</a>
+                    <a href="#contact" class="hover:text-gold transition transform hover:-translate-y-1">Visit Us</a>
+                    <button onclick="toggleCartModal()" class="relative text-choc hover:text-gold transition transform hover:-translate-y-1">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="nav-cart-count" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center hidden shadow-md">0</span>
+                    </button>
+                </div>
+
+                <div class="md:hidden flex items-center gap-4">
+                    <button onclick="toggleCartModal()" class="relative text-choc hover:text-gold transition">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="nav-cart-count-mob" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center hidden shadow-md">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-choc hover:text-gold focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium hover:text-gold hover:bg-white/50">Home</a>
+                <a href="#menu" class="block px-3 py-2 rounded-md text-base font-medium hover:text-gold hover:bg-white/50">Menu</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium hover:text-gold hover:bg-white/50">Visit Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section (Parallax & 3D Text) -->
+    <section id="home" class="relative pt-20 h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img id="hero-bg" src="https://images.unsplash.com/photo-1517433670267-08bbd4be890f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" alt="Bakery" class="w-full h-full object-cover brightness-[0.4] parallax-bg scale-110">
+        </div>
+        
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-10 transform-style-3d">
+            <div class="inline-flex items-center gap-2 glass px-5 py-2 rounded-full text-choc mb-6 shadow-3d transform hover:scale-105 transition">
+                <i class="fa-solid fa-star text-gold"></i>
+                <span class="font-bold">4.1 Rating (31 Reviews)</span>
+                <span class="mx-2 text-gray-400">|</span>
+                <span class="font-bold text-goldDark">₹01 - ₹200</span>
+            </div>
+            <h1 class="font-serif text-5xl md:text-7xl font-bold text-white mb-6 leading-tight drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]">
+                Freshly Baked <br> <span class="text-gold">Happiness</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-200 mb-10 max-w-2xl mx-auto drop-shadow-lg font-medium">
+                Your go-to destination for eggless cakes, savory snacks, quick bites, and party essentials in Kashipur.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <a href="#menu" class="bg-gold text-white px-8 py-4 rounded-full font-bold text-lg transition-all duration-200 shadow-3d-btn active:shadow-3d-btn-active active:translate-y-[6px]">
+                    Explore Menu
+                </a>
+                <a href="tel:09917619695" class="glass text-choc px-8 py-4 rounded-full font-bold text-lg transition-all duration-200 shadow-3d hover:shadow-3d-hover flex items-center justify-center gap-2 transform hover:-translate-y-1">
+                    <i class="fa-solid fa-phone text-goldDark"></i> Call Us Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section (3D Tilt Cards) -->
+    <section id="menu" class="py-24 bg-cream relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4 text-choc drop-shadow-sm">Our Menu</h2>
+                <div class="w-24 h-2 bg-gold mx-auto mb-6 rounded-full shadow-md"></div>
+                <p class="text-gray-600 font-medium text-lg">Hover over cards to see the 3D effect!</p>
+            </div>
+
+            <!-- 3D Perspective Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 perspective-1000">
+                
+                <!-- Category 1 -->
+                <div class="tilt-card bg-white p-6 rounded-2xl shadow-3d border-t-4 border-gold flex flex-col transform-style-3d">
+                    <div class="flex items-center gap-3 mb-6 border-b pb-4 transform translateZ(30px)">
+                        <div class="bg-gold/10 p-3 rounded-xl shadow-inner">
+                            <i class="fa-solid fa-mug-hot text-2xl text-goldDark"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold">Cafe & Beverages</h3>
+                    </div>
+                    <div class="space-y-4 text-gray-600 flex-grow transform translateZ(20px)">
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Coffee</span> 
+                            <button onclick="addToCart('Coffee')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Hot Beverages</span> 
+                            <button onclick="addToCart('Hot Beverages')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Soft Drinks</span> 
+                            <button onclick="addToCart('Soft Drinks')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 2 -->
+                <div class="tilt-card bg-white p-6 rounded-2xl shadow-3d border-t-4 border-gold flex flex-col transform-style-3d">
+                    <div class="flex items-center gap-3 mb-6 border-b pb-4 transform translateZ(30px)">
+                        <div class="bg-gold/10 p-3 rounded-xl shadow-inner">
+                            <i class="fa-solid fa-cake-candles text-2xl text-goldDark"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold">Bakery & Sweets</h3>
+                    </div>
+                    <div class="space-y-4 text-gray-600 flex-grow transform translateZ(20px)">
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Cakes (Eggless)</span> 
+                            <button onclick="addToCart('Cakes (Eggless)')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Cheese Slices</span> 
+                            <button onclick="addToCart('Cheese Slices')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Pastries</span> 
+                            <button onclick="addToCart('Pastries')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 3 -->
+                <div class="tilt-card bg-white p-6 rounded-2xl shadow-3d border-t-4 border-gold flex flex-col transform-style-3d">
+                    <div class="flex items-center gap-3 mb-6 border-b pb-4 transform translateZ(30px)">
+                        <div class="bg-gold/10 p-3 rounded-xl shadow-inner">
+                            <i class="fa-solid fa-burger text-2xl text-goldDark"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold">Savory & Quick Bites</h3>
+                    </div>
+                    <div class="space-y-4 text-gray-600 flex-grow transform translateZ(20px)">
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Burgers & Sandwiches</span> 
+                            <button onclick="addToCart('Burgers & Sandwiches')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Pizza & Pasta</span> 
+                            <button onclick="addToCart('Pizza & Pasta')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc">Momos</span> 
+                            <button onclick="addToCart('Momos')" class="text-sm bg-white border border-gray-200 shadow-sm hover:bg-gold hover:text-white px-4 py-1.5 rounded-lg transition font-bold">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Map Section (Deep 3D Shadows) -->
+    <section id="contact" class="py-24 bg-choc text-white relative">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#F59E0B 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                
+                <div class="transform hover:-translate-y-2 transition duration-300">
+                    <h2 class="font-serif text-4xl font-bold mb-8 text-gold drop-shadow-lg">Visit Us Today</h2>
+                    
+                    <div class="space-y-8">
+                        <div class="flex items-start gap-5 bg-white/5 p-6 rounded-2xl shadow-3d border border-white/10">
+                            <div class="bg-gold/20 p-3 rounded-full shadow-inner"><i class="fa-solid fa-location-dot text-2xl text-gold"></i></div>
+                            <div>
+                                <h5 class="font-bold text-xl mb-1">Address</h5>
+                                <p class="text-gray-300 leading-relaxed text-lg">
+                                    Patel Nagar, Near Nirankari Bhawan,<br>
+                                    Kashipur, Uttarakhand 244713
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-5 bg-white/5 p-6 rounded-2xl shadow-3d border border-white/10">
+                            <div class="bg-gold/20 p-3 rounded-full shadow-inner"><i class="fa-solid fa-clock text-2xl text-gold"></i></div>
+                            <div>
+                                <h5 class="font-bold text-xl mb-1">Opening Hours</h5>
+                                <p class="text-gray-300 text-lg">Monday to Sunday<br>8:30 AM – 10:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Map Frame -->
+                <div class="flex flex-col h-full min-h-[350px]">
+                    <div class="glass p-2 rounded-2xl shadow-3d hover:shadow-3d-hover transition duration-300 flex-grow relative transform md:rotate-y-[-5deg] md:rotate-x-[5deg]">
+                        <!-- Fallback Button for Map (Top Right) -->
+                        <a href="https://maps.google.com/?q=Patel+Nagar+Near+Nirankari+Bhawan+Kashipur+Uttarakhand+244713" target="_blank" class="absolute top-4 right-4 z-20 bg-white text-choc hover:bg-gold hover:text-white px-4 py-2 rounded-lg font-bold shadow-lg flex items-center gap-2 transition text-sm">
+                            <i class="fa-solid fa-diamond-turn-right text-goldDark"></i> Directions
+                        </a>
+                        
+                        <div class="rounded-xl overflow-hidden w-full h-full relative">
+                            <iframe 
+                                src="https://maps.google.com/maps?q=Patel%20Nagar%20Near%20Nirankari%20Bhawan%20Kashipur%20Uttarakhand%20244713&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                                width="100%" 
+                                height="100%" 
+                                style="border:0; position: absolute; top:0; left:0; min-height: 300px;" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-gray-500 py-8 text-center text-sm border-t border-gray-800 mb-16 md:mb-0 relative z-10">
+        <p class="font-medium">&copy; <span id="year"></span> Devidass Confectionery and Bakers.</p>
+        <p class="mt-2 text-xs">3D Experience Design for Kashipur.</p>
+    </footer>
+
+    <!-- FLOATING BUTTONS (3D Shadows & Hover) -->
+    <div class="floating-buttons" id="floating-actions">
+        <a href="tel:09917619695" 
+           class="bg-blue-500 hover:bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center text-2xl shadow-[0_10px_20px_rgba(59,130,246,0.5)] transition-all duration-300 transform hover:scale-110 active:scale-95 border-2 border-white/20"
+           aria-label="Call Us">
+            <i class="fa-solid fa-phone"></i>
+        </a>
+        
+        <a href="https://api.whatsapp.com/send?phone=919917619695&text=Hi%20Devidass%20Bakers,%20I%20want%20to%20place%20an%20order." 
+           target="_blank" 
+           class="bg-[#25D366] hover:bg-[#128C7E] text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-[0_10px_20px_rgba(37,211,102,0.5)] transition-all duration-300 transform hover:scale-110 active:scale-95 border-2 border-white/20"
+           aria-label="Order on WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <!-- Floating Cart Summary Bar (3D Panel) -->
+    <div id="cart-bar" class="fixed bottom-0 left-0 w-full glass border-t border-white/50 shadow-[0_-15px_30px_rgba(0,0,0,0.15)] z-40 transform translate-y-full transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+                <div class="bg-gold p-3 rounded-full shadow-3d text-white">
+                    <i class="fa-solid fa-cart-shopping text-xl"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-choc text-lg">Your Order</p>
+                    <p id="cart-summary-text" class="text-sm text-gray-600 font-medium">0 items added</p>
+                </div>
+            </div>
+            <div class="flex gap-3 w-full sm:w-auto">
+                <button onclick="toggleCartModal()" class="flex-1 sm:flex-none bg-white border-2 border-gold text-goldDark hover:bg-gold hover:text-white font-bold py-3 px-6 rounded-full transition-all shadow-sm text-sm">View Cart</button>
+                <button onclick="checkoutWhatsApp()" class="flex-1 sm:flex-none bg-[#25D366] text-white font-bold py-3 px-6 rounded-full transition-all shadow-[0_6px_0_#128C7E] active:shadow-none active:translate-y-[6px] flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal (3D Pop-up) -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/60 z-[60] hidden items-center justify-center px-4 backdrop-blur-md">
+        <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-3d relative transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="bg-cream px-6 py-5 border-b flex justify-between items-center">
+                <h3 class="font-serif font-bold text-2xl text-choc flex items-center gap-2">
+                    <i class="fa-solid fa-bag-shopping text-gold"></i> Your Cart
+                </h3>
+                <button onclick="toggleCartModal()" class="text-gray-400 hover:text-red-500 transition transform hover:rotate-90"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            </div>
+            <div id="cart-items" class="p-6 max-h-[50vh] overflow-y-auto space-y-3 bg-white">
+                <p class="text-center text-gray-500 py-4 font-medium">Your cart is empty.</p>
+            </div>
+            <div class="p-6 bg-gray-50 border-t">
+                <button onclick="checkoutWhatsApp()" class="w-full bg-[#25D366] text-white font-bold py-4 px-6 rounded-full transition-all shadow-[0_6px_0_#128C7E] active:shadow-none active:translate-y-[6px] flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-xl"></i> Confirm on WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // ==============================
+        // 1. 3D TILT EFFECT (Vanilla JS)
+        // ==============================
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Calculate rotation (Max 15 degrees)
+                const rotateX = ((y - centerY) / centerY) * -15;
+                const rotateY = ((x - centerX) / centerX) * 15;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                card.style.boxShadow = '0 20px 40px -5px rgba(0, 0, 0, 0.4), 0 8px 16px -4px rgba(0, 0, 0, 0.3)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                card.style.boxShadow = '0 10px 30px -5px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.2)';
+            });
+        });
+
+        // ==============================
+        // 2. PARALLAX HERO EFFECT
+        // ==============================
+        const heroBg = document.getElementById('hero-bg');
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY;
+            // Move background at a slower rate than scroll
+            heroBg.style.transform = `translateY(${scrollPos * 0.4}px) scale(1.1)`;
+        });
+
+        // ==============================
+        // 3. MOBILE MENU
+        // ==============================
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // ==============================
+        // 4. CART LOGIC
+        // ==============================
+        let cart = [];
+
+        function addToCart(item) {
+            cart.push(item);
+            updateCartUI();
+            showToast(item + " added!");
+        }
+
+        function updateCartUI() {
+            const cartBar = document.getElementById('cart-bar');
+            const cartSummary = document.getElementById('cart-summary-text');
+            const navCount = document.getElementById('nav-cart-count');
+            const navCountMob = document.getElementById('nav-cart-count-mob');
+            const floatingActions = document.getElementById('floating-actions');
+
+            if (cart.length > 0) {
+                cartBar.classList.remove('translate-y-full');
+                cartSummary.innerText = cart.length + (cart.length === 1 ? " item" : " items") + " added";
+                
+                navCount.innerText = cart.length;
+                navCount.classList.remove('hidden');
+                navCountMob.innerText = cart.length;
+                navCountMob.classList.remove('hidden');
+                
+                floatingActions.style.bottom = '110px'; 
+            } else {
+                cartBar.classList.add('translate-y-full');
+                navCount.classList.add('hidden');
+                navCountMob.classList.add('hidden');
+                floatingActions.style.bottom = '20px';
+            }
+
+            const cartItemsDiv = document.getElementById('cart-items');
+            cartItemsDiv.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p class="text-center text-gray-500 py-4 font-medium">Your cart is empty.</p>';
+            } else {
+                const counts = {};
+                cart.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
+                
+                for (const [item, count] of Object.entries(counts)) {
+                    cartItemsDiv.innerHTML += `
+                        <div class="flex justify-between items-center bg-gray-50 p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition">
+                            <span class="font-bold text-choc text-sm">${item}</span>
+                            <span class="bg-gold text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">x${count}</span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                // Small delay for animation
+                setTimeout(() => {
+                    modalContent.classList.replace('scale-95', 'scale-100');
+                }, 10);
+            } else {
+                modalContent.classList.replace('scale-100', 'scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 150);
+            }
+        }
+
+        function checkoutWhatsApp() {
+            if (cart.length === 0) {
+                showToast("Please add items first!", true);
+                return;
+            }
+
+            const counts = {};
+            cart.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
+            
+            let message = "Hello Devidass Bakers! 👋\nI would like to place an order:\n\n";
+            
+            let i = 1;
+            for (const [item, count] of Object.entries(counts)) {
+                message += `${i}. ${item} (x${count})\n`;
+                i++;
+            }
+            
+            message += "\nPlease confirm my order and total amount. Thank you!";
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappNumber = "919917619695"; 
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${encodedMessage}`;
+            
+            // Hidden link trick to bypass popup blockers
+            const link = document.createElement('a');
+            link.href = whatsappUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            
+            if(isError) {
+                toast.classList.replace('bg-green-500', 'bg-red-500');
+            } else {
+                toast.classList.replace('bg-red-500', 'bg-green-500');
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

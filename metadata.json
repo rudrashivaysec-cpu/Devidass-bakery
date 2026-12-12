@@ -1,0 +1,6 @@
+{
+  "name": "Devidass Confectionery & Bakers",
+  "description": "Freshly baked eggless cakes, pastries, cafe beverages, and savory quick bites in Patel Nagar, Kashipur with direct WhatsApp ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

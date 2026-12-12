@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b21b6">
+<title>PartyPilot | Devidass Confectionery & Bakers</title>
+<style>
+:root{--p:#5b21b6;--p2:#7c3aed;--o:#f97316;--bg:#f6f4fb;--ink:#211a2d;--muted:#71677d;--line:#e8e1f0;--white:#fff;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#4c1d95,#7c3aed);color:white;padding:20px 16px 24px;border-radius:0 0 24px 24px}
+header .top{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:22px;margin:0}
+header p{margin:6px 0 0;color:#ede9fe;font-size:13px}
+.wrap{max-width:980px;margin:18px auto;padding:0 14px 40px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}
+.tab{border:1px solid var(--line);background:white;color:var(--p);padding:10px 14px;border-radius:999px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tab.active{background:var(--p);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 5px 20px #32105a0a}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;color:#51465e}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9d0e3;border-radius:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:76px;resize:vertical}
+.checkrow{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:11px;cursor:pointer}
+.checkrow input{width:auto}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--p);color:white;font-weight:800;font-size:14px;cursor:pointer}
+.btn.orange{background:var(--o)}
+.btn.light{background:#f1eafe;color:var(--p)}
+.btn.red{background:#fee2e2;color:var(--red)}
+.btn.small{padding:8px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.price{font-weight:800;color:var(--p)}
+.hidden{display:none!important}
+.preview{max-width:140px;max-height:140px;object-fit:cover;border-radius:12px;display:block;margin-top:8px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{padding:12px;border-radius:13px;background:#f4efff}
+.stat b{font-size:20px;display:block;color:var(--p)}
+.order{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;padding:5px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:800}
+.order p{margin:6px 0;font-size:13px}
+.order select{padding:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1;min-width:150px}
+.itemlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.itemchoice{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);padding:10px;border-radius:12px;font-size:13px}
+.itemchoice input{width:auto}
+.totalbar{display:flex;justify-content:space-between;align-items:center;background:#f4efff;padding:14px;border-radius:13px;margin:12px 0}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:560px){
+ .grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .statgrid{grid-template-columns:repeat(3,1fr)}
+ .stat{padding:9px}
+ .stat b{font-size:17px}
+ .itemlist{grid-template-columns:1fr}
+ header{padding-top:18px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div>
+   <h1>🎉 PartyPilot</h1>
+   <p>Devidass Confectionery &amp; Bakers · Kashipur</p>
+  </div>
+  <button class="btn orange" onclick="showPage('adminLogin')">Admin</button>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="tabs" id="mainTabs">
+  <button class="tab active" onclick="showPage('customer')">Order Book करें</button>
+  <button class="tab" onclick="showPage('about')">जानकारी</button>
+ </div>
+
+ <section id="customerPage">
+  <form id="orderForm">
+   <div class="card">
+    <h2>👤 ग्राहक की जानकारी</h2>
+    <div class="grid">
+     <div class="field">
+      <label>पूरा नाम *</label>
+      <input id="custName" required maxlength="70" placeholder="ग्राहक का नाम">
+     </div>
+     <div class="field">
+      <label>मोबाइल नंबर *</label>
+      <input id="custPhone" required inputmode="tel" maxlength="15" placeholder="10 digit मोबाइल">
+     </div>
+     <div class="field full">
+      <label>ऑर्डर का अवसर</label>
+      <select id="occasion">
+       <option>Birthday</option><option>Anniversary</option><option>Wedding</option>
+       <option>Engagement</option><option>Baby Shower</option><option>Festival</option><option>Other</option>
+      </select>
+     </div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>🎂 केक कस्टमाइज़र</h2>
+    <label class="checkrow">
+     <input type="checkbox" id="wantCake" checked> केक ऑर्डर करना है
+    </label>
+    <div id="cakeFields" class="grid" style="margin-top:12px">
+     <div class="field">
+      <label>Flavour</label>
+      <select id="cakeFlavor">
+       <option>Vanilla</option><option>Chocolate</option><option>Black Forest</option>
+       <option>Butterscotch</option><option>Strawberry</option><option>Red Velvet</option><option>Fruit Cake</option>
+      </select>
+     </div>
+     <div class="field">
+      <label>वजन</label>
+      <select id="cakeWeight">
+       <option value="0.5">0.5 Kg</option>
+       <option value="1" selected>1 Kg</option>
+       <option value="1.5">1.5 Kg</option>
+       <option value="2">2 Kg</option>
+       <option value="3">3 Kg</option>
+       <option value="4">4 Kg</option>
+      </select>
+     </div>
+     <div class="field">
+      <label>Shape</label>
+      <select id="cakeShape">
+       <option>Round</option><option>Heart</option><option>Square</option><option>Custom</option>
+      </select>
+     </div>
+     <div class="field">
+      <label>केक पर संदेश</label>
+      <input id="cakeMessage" maxlength="60" placeholder="Happy Birthday...">
+     </div>
+     <div class="field full">
+      <label>Reference photo (optional — auto compressed)</label>
+      <input id="cakePhoto" type="file" accept="image/*">
+      <img id="photoPreview" class="preview hidden" alt="Cake preview">
+     </div>
+     <div class="field full">
+      <label>केक डिजाइन / निर्देश</label>
+      <textarea id="cakeNotes" placeholder="रंग, थीम, नाम या डिजाइन बताएं"></textarea>
+     </div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>💐 Bouquet Builder</h2>
+    <label class="checkrow">
+     <input type="checkbox" id="wantBouquet"> Bouquet भी चाहिए
+    </label>
+    <div id="bouquetFields" class="grid hidden" style="margin-top:12px">
+     <div class="field">
+      <label>बुके प्रकार</label>
+      <select id="bouquetType">
+       <option>Rose Bouquet</option><option>Mixed Flowers</option>
+       <option>Artificial Flowers</option><option>Chocolate Bouquet</option>
+      </select>
+     </div>
+     <div class="field">
+      <label>रंग</label>
+      <select id="bouquetColor">
+       <option>Red</option><option>Pink</option><option>Yellow</option><option>White</option><option>Mixed</option>
+      </select>
+     </div>
+     <div class="field full">
+      <label>Greeting card message</label>
+      <input id="bouquetMessage" placeholder="अपना संदेश लिखें">
+     </div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>🎈 Party Products</h2>
+    <p class="muted">जो सामान चाहिए, उसकी मात्रा चुनें। कीमतें दुकान में कन्फर्म होंगी।</p>
+    <div class="itemlist" id="partyItems"></div>
+   </div>
+
+   <div class="card">
+    <h2>🚚 Delivery / Pickup</h2>
+    <div class="grid">
+     <div class="field">
+      <label>ऑर्डर लेने का तरीका</label>
+      <select id="fulfillment" onchange="syncAddressRequirement()">
+       <option value="Home Delivery">Home Delivery</option>
+       <option value="Shop Pickup">Shop Pickup</option>
+       <option value="Quick Visit">Quick Visit</option>
+      </select>
+     </div>
+     <div class="field">
+      <label>Delivery Date *</label>
+      <input id="deliveryDate" type="date" required>
+     </div>
+     <div class="field">
+      <label>Time Slot</label>
+      <select id="timeSlot">
+       <option>8 AM - 10 AM</option><option>10 AM - 12 PM</option><option>12 PM - 2 PM</option>
+       <option>2 PM - 4 PM</option><option>4 PM - 6 PM</option><option>6 PM - 8 PM</option><option>8 PM - 9 PM</option>
+      </select>
+     </div>
+     <div class="field">
+      <label>Advance (₹)</label>
+      <input id="advance" type="number" min="0" value="0">
+     </div>
+     <div class="field full" id="addressField">
+      <label id="addressLabel">पूरा पता *</label>
+      <textarea id="address" placeholder="मोहल्ला, रोड, landmark, Kashipur"></textarea>
+     </div>
+     <div class="field full">
+      <label>अतिरिक्त निर्देश</label>
+      <textarea id="extraNotes" placeholder="अन्य जानकारी"></textarea>
+     </div>
+    </div>
+    <div class="totalbar">
+     <span>अनुमानित कुल (केक के लिए ₹350/kg आधार)</span>
+     <span class="price" id="estimate">₹350</span>
+    </div>
+    <p class="muted">यह केवल शुरुआती अनुमान है। Custom design, bouquet और party सामान की अंतिम कीमत दुकान कन्फर्म करेगी।</p>
+    <button class="btn" type="submit" style="width:100%">ऑर्डर सेव करें और WhatsApp भेजें</button>
+   </div>
+  </form>
+  <div id="confirmation" class="card hidden"></div>
+ </section>
+
+ <section id="aboutPage" class="hidden">
+  <div class="card">
+   <h2>Devidass Confectionery &amp; Bakers</h2>
+   <p>🎂 Cakes · 💐 Bouquets · 🎈 Party Decorations</p>
+   <p>समय: सुबह 8 बजे से रात 9 बजे तक · रविवार खुला</p>
+   <p>कस्टम केक के लिए कम-से-कम 1 दिन पहले ऑर्डर करें।</p>
+   <p>5 km तक फ्री डिलीवरी की जानकारी दुकान से कन्फर्म करें।</p>
+  </div>
+ </section>
+
+ <section id="adminLoginPage" class="hidden">
+  <div class="card">
+   <h2>🔐 Admin Login</h2>
+   <div class="field">
+    <label>Admin PIN</label>
+    <input id="adminPin" type="password" inputmode="numeric" placeholder="PIN डालें"
+     onkeydown="if(event.key==='Enter')login()">
+   </div>
+   <p class="muted">पहला Demo PIN: 1234</p>
+   <button class="btn" onclick="login()">Login</button>
+  </div>
+ </section>
+
+ <section id="adminPage" class="hidden">
+  <div class="card">
+   <div class="orderhead">
+    <h2>📊 Admin Dashboard</h2>
+    <button class="btn light small" onclick="logout()">Logout</button>
+   </div>
+   <div class="statgrid">
+    <div class="stat"><b id="statTotal">0</b><span class="muted">Total Orders</span></div>
+    <div class="stat"><b id="statNew">0</b><span class="muted">New</span></div>
+    <div class="stat"><b id="statSales">₹0</b><span class="muted">Order Value*</span></div>
+   </div>
+   <p class="muted">*केवल अनुमानित राशि/एडमिन द्वारा भरी गई राशि।</p>
+  </div>
+
+  <div class="card">
+   <h2>📦 Orders</h2>
+   <div class="toolbar">
+    <input id="orderSearch" placeholder="नाम / फोन / Order ID खोजें" oninput="renderOrders()">
+    <select id="statusFilter" onchange="renderOrders()"><option value="">All Status</option></select>
+   </div>
+   <div id="ordersList"></div>
+  </div>
+
+  <div class="card">
+   <h2>⚙️ Settings</h2>
+   <div class="grid">
+    <div class="field">
+     <label>WhatsApp नंबर (country code सहित)</label>
+     <input id="waNumber" placeholder="91XXXXXXXXXX">
+    </div>
+    <div class="field">
+     <label>नया Admin PIN</label>
+     <input id="newPin" inputmode="numeric" placeholder="नया PIN">
+    </div>
+   </div>
+   <div class="actions" style="margin-top:12px">
+    <button class="btn" onclick="saveSettings()">Settings Save</button>
+    <button class="btn light" onclick="exportData()">JSON Backup</button>
+    <button class="btn light" onclick="document.getElementById('importFile').click()">Backup Restore</button>
+    <button class="btn red" onclick="resetDemo()">Demo Reset</button>
+    <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+   </div>
+   <p class="muted">WhatsApp नंबर केवल अंकों में लिखें, जैसे 91XXXXXXXXXX.</p>
+  </div>
+ </section>
+
+ <footer>PartyPilot Demo · Shivay Growth Studio</footer>
+</div>
+
+<script>
+"use strict";
+
+const DBKEY = "partypilot_v1";
+const SETTINGS_KEY = "partypilot_settings_v1";
+const STATUSES = ["New","Confirmed","Design Pending","Design Approved","Production","Ready","Out for Delivery","Delivered","Cancelled"];
+const PARTY = ["Balloons","Birthday Candles","Banner","Party Caps","Decoration Kit","Raksha Bandhan Special"];
+
+let db = loadDB();
+let settings = loadSettings();
+let adminOn = false;
+let photoData = "";
+
+function loadDB(){
+ try{
+  const parsed = JSON.parse(localStorage.getItem(DBKEY) || "[]");
+  return Array.isArray(parsed) ? parsed : [];
+ }catch(e){return [];}
+}
+
+function saveDB(nextList){
+ const target = Array.isArray(nextList) ? nextList : db;
+ try{
+  localStorage.setItem(DBKEY, JSON.stringify(target));
+  db = target;
+  return true;
+ }catch(e){
+  // Storage quota fallback: strip photos from oldest orders if full
+  const trimmed = target.map((item, idx) => {
+   if(idx > 2 && item.cake && item.cake.photo){
+    return {...item, cake: {...item.cake, photo: ""}};
+   }
+   return item;
+  });
+  try{
+   localStorage.setItem(DBKEY, JSON.stringify(trimmed));
+   db = trimmed;
+   alert("Storage space कम होने के कारण पुराने ऑर्डर्स की फोटो हटा दी गई है। कृपया JSON Backup लें।");
+   return true;
+  }catch(err){
+   alert("Browser storage full! कृपया कुछ पुराने ऑर्डर Delete करें या JSON Backup लेकर Reset करें।");
+   return false;
+  }
+ }
+}
+
+function loadSettings(){
+ try{return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");}
+ catch(e){return {};}
+}
+
+function saveSettingsStore(){
+ try{
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  return true;
+ }catch(e){
+  alert("Settings save नहीं हो सकीं। Browser storage जांचें।");
+  return false;
+ }
+}
+
+function esc(s){
+ return String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function money(n){
+ return "₹" + (Number(n) || 0).toLocaleString("en-IN");
+}
+
+function showPage(page){
+ ["customer","about","adminLogin","admin"].forEach(x =>
+  document.getElementById(x + "Page").classList.toggle("hidden", x !== page)
+ );
+ document.querySelectorAll(".tab").forEach((b, i) =>
+  b.classList.toggle("active", (page === "customer" && i === 0) || (page === "about" && i === 1))
+ );
+ document.getElementById("mainTabs").classList.toggle("hidden", page === "admin" || page === "adminLogin");
+ if(page === "admin") renderAdmin();
+}
+
+function login(){
+ if(document.getElementById("adminPin").value === (settings.pin || "1234")){
+  adminOn = true;
+  showPage("admin");
+ }else{
+  alert("गलत PIN");
+ }
+}
+
+function logout(){
+ adminOn = false;
+ document.getElementById("adminPin").value = "";
+ showPage("customer");
+}
+
+function syncAddressRequirement(){
+ const mode = document.getElementById("fulfillment").value;
+ const isDelivery = mode === "Home Delivery";
+ document.getElementById("address").required = isDelivery;
+ document.getElementById("addressLabel").textContent = isDelivery ? "पूरा पता *" : "पता / नोट (वैकल्पिक)";
+}
+
+function drawParty(){
+ document.getElementById("partyItems").innerHTML = PARTY.map(n => `
+  <div class="itemchoice">
+   <label><input type="checkbox" class="partyCheck" value="${esc(n)}"> ${esc(n)}</label>
+   <input aria-label="${esc(n)} quantity" type="number" class="partyQty" data-item="${esc(n)}" min="1" value="1" style="width:65px;padding:7px">
+  </div>`).join("");
+}
+
+function estimate(){
+ const v = document.getElementById("wantCake").checked
+  ? 350 * Number(document.getElementById("cakeWeight").value || 1)
+  : 0;
+ document.getElementById("estimate").textContent = money(v);
+}
+
+document.getElementById("wantCake").addEventListener("change", () => {
+ document.getElementById("cakeFields").classList.toggle("hidden", !wantCake.checked);
+ estimate();
+});
+
+document.getElementById("wantBouquet").addEventListener("change", () => {
+ document.getElementById("bouquetFields").classList.toggle("hidden", !wantBouquet.checked);
+});
+
+document.getElementById("cakeWeight").addEventListener("change", estimate);
+
+// Compress uploaded image into a compact JPEG so localStorage stays lightweight
+document.getElementById("cakePhoto").addEventListener("change", e => {
+ const f = e.target.files[0];
+ if(!f){photoData = ""; photoPreview.classList.add("hidden"); return;}
+ if(!f.type.startsWith("image/")){alert("कृपया केवल फोटो चुनें"); e.target.value = ""; return;}
+ if(f.size > 6 * 1024 * 1024){alert("कृपया 6MB से छोटी फोटो चुनें"); e.target.value = ""; return;}
+
+ const reader = new FileReader();
+ reader.onload = () => {
+  const img = new Image();
+  img.onload = () => {
+   const maxSide = 700;
+   const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+   const canvas = document.createElement("canvas");
+   canvas.width = Math.max(1, Math.round(img.width * scale));
+   canvas.height = Math.max(1, Math.round(img.height * scale));
+   const ctx = canvas.getContext("2d");
+   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+   photoData = canvas.toDataURL("image/jpeg", 0.72);
+   photoPreview.src = photoData;
+   photoPreview.classList.remove("hidden");
+  };
+  img.src = reader.result;
+ };
+ reader.readAsDataURL(f);
+});
+
+function collectParty(){
+ return [...document.querySelectorAll(".partyCheck:checked")].map(c => ({
+  name: c.value,
+  qty: Number(document.querySelector(`.partyQty[data-item="${CSS.escape(c.value)}"]`).value) || 1
+ }));
+}
+
+function makeId(){
+ return "PP" + Date.now().toString().slice(-8);
+}
+
+document.getElementById("orderForm").addEventListener("submit", e => {
+ e.preventDefault();
+ const name = custName.value.trim();
+ const phone = custPhone.value.trim();
+ const fulfillment = document.getElementById("fulfillment").value;
+ const address = document.getElementById("address").value.trim();
+ const cake = wantCake.checked;
+ const bouquet = wantBouquet.checked;
+ const party = collectParty();
+
+ if(!name || !phone){alert("नाम और मोबाइल नंबर भरें"); return;}
+ if(fulfillment === "Home Delivery" && !address){alert("Home Delivery के लिए पूरा पता भरें"); return;}
+ if(!cake && !bouquet && !party.length){alert("कम-से-कम एक आइटम चुनें"); return;}
+ if(!/^[0-9+\-\s]{8,15}$/.test(phone)){alert("मोबाइल नंबर जांचें"); return;}
+
+ const date = deliveryDate.value;
+ if(!date){alert("Delivery date चुनें"); return;}
+
+ const base = cake ? 350 * Number(cakeWeight.value) : 0;
+ const order = {
+  id: makeId(),
+  createdAt: new Date().toISOString(),
+  name,
+  phone,
+  occasion: occasion.value,
+  cake: cake ? {
+   flavor: cakeFlavor.value,
+   weight: cakeWeight.value,
+   shape: cakeShape.value,
+   message: cakeMessage.value.trim(),
+   notes: cakeNotes.value.trim(),
+   photo: photoData
+  } : null,
+  bouquet: bouquet ? {
+   type: bouquetType.value,
+   color: bouquetColor.value,
+   message: bouquetMessage.value.trim()
+  } : null,
+  party,
+  fulfillment,
+  date,
+  time: timeSlot.value,
+  address: address || (fulfillment === "Shop Pickup" ? "Shop Pickup (Kashipur)" : "Quick Visit"),
+  advance: Number(advance.value) || 0,
+  notes: extraNotes.value.trim(),
+  estimate: base,
+  status: "New",
+  finalAmount: base
+ };
+
+ const nextDb = [order, ...db];
+ if(!saveDB(nextDb)) return;
+
+ document.getElementById("orderForm").reset();
+ photoData = "";
+ photoPreview.classList.add("hidden");
+ cakeFields.classList.remove("hidden");
+ bouquetFields.classList.add("hidden");
+ syncAddressRequirement();
+ drawParty();
+ estimate();
+ showConfirmation(order);
+});
+
+function itemSummary(o){
+ const parts = [];
+ if(o.cake) parts.push(`Cake: ${o.cake.flavor}, ${o.cake.weight}kg, ${o.cake.shape}`);
+ if(o.bouquet) parts.push(`Bouquet: ${o.bouquet.type} (${o.bouquet.color})`);
+ (o.party || []).forEach(p => parts.push(`${p.name} x ${p.qty}`));
+ return parts.join(", ");
+}
+
+function buildOrderWhatsAppText(o){
+ return [
+  `*PartyPilot Order ${o.id}*`,
+  `Name: ${o.name}`,
+  `Phone: ${o.phone}`,
+  `Items: ${itemSummary(o)}`,
+  `Date: ${o.date} (${o.time})`,
+  `Type: ${o.fulfillment}`,
+  `Address: ${o.address}`,
+  `Advance: ₹${o.advance}`,
+  `Notes: ${o.notes || "None"}`
+ ].join("\n");
+}
+
+function showConfirmation(o){
+ const box = document.getElementById("confirmation");
+ box.classList.remove("hidden");
+ box.innerHTML = `
+  <h2>✅ आपका ऑर्डर सेव हो गया!</h2>
+  <p>Order ID: <b>${esc(o.id)}</b></p>
+  <p>${esc(itemSummary(o))}</p>
+  <p>दुकान ऑर्डर कन्फर्म करके अंतिम कीमत बताएगी।</p>
+  <div class="actions">
+   <button class="btn" onclick="sendWhatsApp('${esc(o.id)}')">WhatsApp पर ऑर्डर भेजें</button>
+   <button class="btn light" onclick="document.getElementById('confirmation').classList.add('hidden')">ठीक है</button>
+  </div>`;
+ box.scrollIntoView({behavior:"smooth"});
+}
+
+function sendWhatsApp(id){
+ const o = db.find(x => x.id === id);
+ if(!o) return;
+ const number = (settings.waNumber || "").replace(/\D/g, "");
+ if(!number){
+  alert("पहले Admin Settings में दुकान का WhatsApp नंबर (91XXXXXXXXXX) सेव करें।");
+  return;
+ }
+ const text = buildOrderWhatsAppText(o);
+ window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+
+function renderAdmin(){
+ if(!adminOn) return;
+ document.getElementById("waNumber").value = settings.waNumber || "";
+ document.getElementById("statusFilter").innerHTML =
+  '<option value="">All Status</option>' + STATUSES.map(s => `<option>${esc(s)}</option>`).join("");
+ renderOrders();
+}
+
+function renderOrders(){
+ if(!adminOn) return;
+ const q = document.getElementById("orderSearch").value.toLowerCase().trim();
+ const f = document.getElementById("statusFilter").value;
+ const list = db.filter(o =>
+  (!f || o.status === f) &&
+  [o.name, o.phone, o.id].join(" ").toLowerCase().includes(q)
+ );
+
+ document.getElementById("statTotal").textContent = db.length;
+ document.getElementById("statNew").textContent = db.filter(o => o.status === "New").length;
+ document.getElementById("statSales").textContent = money(db.reduce((s, o) => s + (Number(o.finalAmount) || 0), 0));
+
+ const root = document.getElementById("ordersList");
+ if(!list.length){
+  root.innerHTML = '<div class="empty">अभी कोई ऑर्डर नहीं है।</div>';
+  return;
+ }
+
+ root.innerHTML = list.map(o => `
+  <div class="order">
+   <div class="orderhead">
+    <b>${esc(o.id)} · ${esc(o.name)}</b>
+    <span class="pill">${esc(o.status)}</span>
+   </div>
+   <p>📞 ${esc(o.phone)} · 📅 ${esc(o.date)} · ${esc(o.time)} · ${esc(o.fulfillment)}</p>
+   <p>${esc(itemSummary(o))}</p>
+   <p>📍 ${esc(o.address)}</p>
+   <p>अनुमान: ${money(o.estimate)} · Advance: ${money(o.advance)} · Balance: ${money(Math.max(0, (o.finalAmount || 0) - o.advance))}</p>
+   ${o.notes ? `<p>नोट: ${esc(o.notes)}</p>` : ""}
+   <div class="grid">
+    <div class="field">
+     <label>Status</label>
+     <select onchange="updateStatus('${esc(o.id)}', this.value)">
+      ${STATUSES.map(s => `<option ${s === o.status ? "selected" : ""}>${esc(s)}</option>`).join("")}
+     </select>
+    </div>
+    <div class="field">
+     <label>Final Amount (₹)</label>
+     <input type="number" min="0" value="${Number(o.finalAmount) || 0}" onchange="updateAmount('${esc(o.id)}', this.value)">
+    </div>
+   </div>
+   <div class="actions" style="margin-top:9px">
+    <button class="btn small light" onclick="sendWhatsApp('${esc(o.id)}')">WhatsApp</button>
+    <button class="btn small light" onclick="printKOT('${esc(o.id)}')">Print KOT</button>
+    ${o.cake && o.cake.photo ? `<button class="btn small light" onclick="viewPhoto('${esc(o.id)}')">Cake Photo</button>` : ""}
+    <button class="btn small red" onclick="deleteOrder('${esc(o.id)}')">Delete</button>
+   </div>
+  </div>`).join("");
+}
+
+function updateStatus(id, s){
+ const o = db.find(x => x.id === id);
+ if(o){o.status = s; saveDB(db); renderOrders();}
+}
+
+function updateAmount(id, v){
+ const o = db.find(x => x.id === id);
+ if(o){o.finalAmount = Math.max(0, Number(v) || 0); saveDB(db); renderOrders();}
+}
+
+function deleteOrder(id){
+ if(confirm("यह ऑर्डर हटाएं?")){
+  saveDB(db.filter(x => x.id !== id));
+  renderOrders();
+ }
+}
+
+function viewPhoto(id){
+ const o = db.find(x => x.id === id);
+ if(o?.cake?.photo){
+  const w = window.open("", "_blank", "noopener");
+  if(!w){alert("कृपया Popup allow करें"); return;}
+  w.document.write(`<title>Cake Photo - ${esc(o.id)}</title><img src="${esc(o.cake.photo)}" style="max-width:100%">`);
+  w.document.close();
+ }
+}
+
+function printKOT(id){
+ const o = db.find(x => x.id === id);
+ if(!o) return;
+ const w = window.open("", "_blank", "noopener");
+ if(!w){alert("KOT प्रिंट करने के लिए Popup allow करें"); return;}
+ w.document.write(`
+  <html><head><title>KOT ${esc(o.id)}</title>
+  <style>body{font:16px Arial;padding:20px}h2{margin-bottom:4px}p{border-bottom:1px dashed #aaa;padding:5px 0}</style>
+  </head><body>
+   <h2>Devidass Confectionery &amp; Bakers</h2>
+   <b>Kitchen Order Ticket</b>
+   <p>Order: ${esc(o.id)}</p>
+   <p>Name: ${esc(o.name)} / ${esc(o.phone)}</p>
+   <p>Items: ${esc(itemSummary(o))}</p>
+   <p>Cake message: ${esc(o.cake?.message || "-")}</p>
+   <p>Instructions: ${esc(o.cake?.notes || o.notes || "-")}</p>
+   <p>Delivery: ${esc(o.fulfillment)} · ${esc(o.date)} · ${esc(o.time)}</p>
+   <p>Address: ${esc(o.address)}</p>
+   <script>window.print()<\/script>
+  </body></html>`);
+ w.document.close();
+}
+
+function saveSettings(){
+ settings.waNumber = document.getElementById("waNumber").value.replace(/\D/g, "");
+ const p = document.getElementById("newPin").value.trim();
+ if(p){
+  if(!/^\d{4,8}$/.test(p)){alert("PIN 4 से 8 अंकों का रखें"); return;}
+  settings.pin = p;
+ }
+ if(saveSettingsStore()){
+  document.getElementById("newPin").value = "";
+  alert("Settings सेव हो गईं");
+ }
+}
+
+function exportData(){
+ const data = {orders: db, settings};
+ const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "partypilot-backup.json";
+ a.click();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function importData(e){
+ const file = e.target.files[0];
+ if(!file) return;
+ const r = new FileReader();
+ r.onload = () => {
+  try{
+   const x = JSON.parse(r.result);
+   if(!Array.isArray(x.orders)) throw Error("Invalid");
+   if(!confirm("मौजूदा ऑर्डर backup से replace होंगे। जारी रखें?")) return;
+   settings = x.settings || settings;
+   if(saveDB(x.orders)){
+    saveSettingsStore();
+    renderAdmin();
+    alert("Backup restore हो गया");
+   }
+  }catch(err){alert("गलत backup file");}
+ };
+ r.readAsText(file);
+ e.target.value = "";
+}
+
+function resetDemo(){
+ if(confirm("सभी ऑर्डर और settings reset होंगे। क्या आप sure हैं?")){
+  db = [];
+  settings = {};
+  localStorage.removeItem(DBKEY);
+  localStorage.removeItem(SETTINGS_KEY);
+  renderAdmin();
+  alert("Demo reset हो गया। Default PIN 1234 है।");
+ }
+}
+
+syncAddressRequirement();
+drawParty();
+estimate();
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+deliveryDate.min = new Date().toISOString().slice(0, 10);
+deliveryDate.value = tomorrow.toISOString().slice(0, 10);
+</script>
+</body>
+</html>

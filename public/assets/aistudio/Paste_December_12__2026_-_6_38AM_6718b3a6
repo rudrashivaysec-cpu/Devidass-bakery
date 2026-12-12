@@ -1,0 +1,1285 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Occasion Finder — Bakery Same-Day SaaS MVP</title>
+  <!-- Google Fonts: Inter & Playfair Display for warm bakery aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            cream: '#FDF8F3',
+            sand: '#F5ECE2',
+            cocoa: '#3E2723',
+            cocoaLight: '#6D4C41',
+            berry: '#B83358',
+            berryDark: '#962344',
+            sage: '#2E7D32',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth custom scrollbar & subtle transitions */
+    body {
+      background-color: #FDF8F3;
+      color: #3E2723;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-berry selection:text-white">
+
+  <!-- ==================== TOP SAAS MODE SWITCHER BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-cocoa text-cream shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / SaaS Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-berry flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          🎂
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base tracking-tight text-white">CrumbFlow</span>
+            <span class="text-[10px] uppercase tracking-wider bg-white/15 text-amber-200 px-2 py-0.5 rounded-full font-semibold">SaaS MVP</span>
+          </div>
+          <p class="text-[11px] text-amber-100/80 hidden sm:block">Same-Day Occasion Storefront & Daily Stock Widget</p>
+        </div>
+      </div>
+
+      <!-- View Toggle Buttons -->
+      <nav class="flex items-center bg-black/25 p-1 rounded-xl border border-white/10" role="tablist">
+        <button
+          id="tabCustomer"
+          onclick="switchView('customer')"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-berry text-white shadow-sm"
+        >
+          Customer Storefront
+        </button>
+        <button
+          id="tabAdmin"
+          onclick="switchView('admin')"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-amber-100/85 hover:text-white"
+        >
+          Bakery Owner Admin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-cocoa text-white px-4 py-3 rounded-xl shadow-lg border border-white/10 flex items-center gap-2.5 text-sm font-medium">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">Updated successfully</span>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: CUSTOMER STOREFRONT ==================== -->
+  <main id="customerView" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Storefront Header & Live Same-Day Status Banner -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-amber-900/10 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-berry mb-1">Sweet Hearth Artisanal Bakery</p>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-cocoa">Quick Occasion Finder</h1>
+          <p class="text-sm text-cocoaLight mt-1">Find cakes & gift boxes ready for same-day celebration in under 60 seconds.</p>
+        </div>
+
+        <!-- Live Cutoff & Slot Banner -->
+        <div id="slotBanner" class="rounded-xl px-4 py-3 border flex items-center gap-3 shrink-0 bg-emerald-50 border-emerald-200 text-emerald-900">
+          <span class="relative flex h-3 w-3">
+            <span id="slotPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span id="slotDot" class="relative inline-flex rounded-full h-3 w-3 bg-emerald-600"></span>
+          </span>
+          <div>
+            <p id="slotStatusTitle" class="text-xs sm:text-sm font-bold">Same-Day Delivery Open • 4 Slots Left Today</p>
+            <p id="slotCutoffText" class="text-[11px] opacity-85">Order before 6:00 PM for guaranteed evening dispatch</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Step Filter Bar -->
+      <div class="mt-6 pt-5 border-t border-amber-900/10 space-y-4">
+        <!-- Step 1: Occasion -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-cocoaLight mb-2">
+            Step 1: What's the occasion?
+          </label>
+          <div id="occasionFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 2 & Step 3 Row -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-1">
+          <!-- Step 2: Dietary -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-cocoaLight mb-2">
+              Step 2: Dietary preference
+            </label>
+            <div id="dietaryFilters" class="flex flex-wrap items-center gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Step 3: Ready Today Toggle -->
+          <div class="bg-sand/80 border border-amber-900/10 rounded-xl px-4 py-2.5 flex items-center justify-between sm:justify-start gap-4">
+            <div>
+              <span class="block text-xs font-bold text-cocoa">Step 3: Ready Today / Same-Day Dispatch Only</span>
+              <span class="block text-[11px] text-cocoaLight">Hide out-of-stock or advance-only items</span>
+            </div>
+            <button
+              id="readyTodayToggle"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              onclick="toggleReadyTodayFilter()"
+              class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-berry focus:outline-none"
+            >
+              <span
+                id="readyTodayKnob"
+                class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"
+              ></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Count & Active Filter Summary -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+      <p id="resultsCounter" class="text-sm font-semibold text-cocoa">Showing 0 treats</p>
+      <button
+        id="resetFiltersBtn"
+        onclick="resetCustomerFilters()"
+        class="text-xs font-semibold text-berry hover:text-berryDark underline hidden"
+      >
+        Reset all filters
+      </button>
+    </div>
+
+    <!-- Filtered Product Grid -->
+    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl p-10 text-center border border-amber-900/10 shadow-sm">
+      <div class="text-4xl mb-3">🧁</div>
+      <h3 class="font-serif text-xl font-bold text-cocoa">No treats match this exact filter</h3>
+      <p class="text-sm text-cocoaLight max-w-md mx-auto mt-1">
+        Try switching off "Ready Today Only" to view next-day pre-order cakes, or clear your dietary/occasion filter.
+      </p>
+      <button
+        onclick="resetCustomerFilters()"
+        class="mt-4 px-5 py-2.5 rounded-xl bg-berry text-white text-sm font-semibold hover:bg-berryDark transition"
+      >
+        Show All Available Items
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== VIEW 2: BAKERY OWNER ADMIN ==================== -->
+  <main id="adminView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Admin Top Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-berry">Merchant Dashboard</span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-cocoa">Daily Same-Day Control Panel</h1>
+        <p class="text-sm text-cocoaLight mt-0.5">Changes save automatically and update the Customer Storefront in real time.</p>
+      </div>
+      <button
+        onclick="resetDemoData()"
+        class="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-amber-900/20 bg-white text-xs font-semibold text-cocoaLight hover:text-cocoa hover:bg-sand transition"
+      >
+        ↺ Reset Demo Data
+      </button>
+    </div>
+
+    <!-- Daily Dispatch & Slot Controls Card -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-amber-900/10 mb-6">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-cocoa mb-4">1. Today's Dispatch & Delivery Slot Capacity</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Remaining Slots -->
+        <div class="bg-sand/60 p-4 rounded-xl border border-amber-900/10">
+          <label class="block text-xs font-semibold text-cocoaLight mb-2">Same-Day Delivery Slots Left</label>
+          <div class="flex items-center gap-3">
+            <button
+              onclick="updateDeliverySlots(-1)"
+              class="w-9 h-9 rounded-lg bg-white border border-amber-900/15 font-bold text-lg text-cocoa hover:bg-sand active:scale-95 transition"
+            >−</button>
+            <span id="adminSlotsCount" class="text-2xl font-bold text-cocoa min-w-[2.5rem] text-center">4</span>
+            <button
+              onclick="updateDeliverySlots(1)"
+              class="w-9 h-9 rounded-lg bg-white border border-amber-900/15 font-bold text-lg text-cocoa hover:bg-sand active:scale-95 transition"
+            >+</button>
+          </div>
+          <p class="text-[11px] text-cocoaLight mt-2">Set to 0 when today's riders are fully booked.</p>
+        </div>
+
+        <!-- Same-Day Cutoff Time -->
+        <div class="bg-sand/60 p-4 rounded-xl border border-amber-900/10">
+          <label for="adminCutoffInput" class="block text-xs font-semibold text-cocoaLight mb-2">Same-Day Order Cutoff Time</label>
+          <input
+            id="adminCutoffInput"
+            type="text"
+            value="6:00 PM"
+            onchange="updateCutoffTime(this.value)"
+            class="w-full px-3 py-2 rounded-lg bg-white border border-amber-900/15 text-sm font-semibold text-cocoa focus:outline-none focus:border-berry"
+          />
+          <p class="text-[11px] text-cocoaLight mt-2">Shown on customer storefront banner.</p>
+        </div>
+
+        <!-- Bakery WhatsApp Number -->
+        <div class="bg-sand/60 p-4 rounded-xl border border-amber-900/10">
+          <label for="adminWhatsappInput" class="block text-xs font-semibold text-cocoaLight mb-2">Order Receiving WhatsApp (with 91)</label>
+          <input
+            id="adminWhatsappInput"
+            type="text"
+            value="919876543210"
+            onchange="updateWhatsappNumber(this.value)"
+            class="w-full px-3 py-2 rounded-lg bg-white border border-amber-900/15 text-sm font-semibold text-cocoa focus:outline-none focus:border-berry"
+          />
+          <p class="text-[11px] text-cocoaLight mt-2">Pre-filled order slips open directly to this number.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add New Item Form -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-amber-900/10 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-cocoa">2. Quick Add Same-Day Cake or Gift Box</h2>
+      </div>
+      <form id="addProductForm" onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-semibold text-cocoaLight mb-1">Item Name *</label>
+          <input
+            id="newItemName"
+            type="text"
+            required
+            placeholder="e.g., Belgian Truffle Bento Cake"
+            class="w-full px-3 py-2 rounded-xl border border-amber-900/15 text-sm focus:outline-none focus:border-berry"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cocoaLight mb-1">Occasion *</label>
+          <select id="newItemOccasion" class="w-full px-3 py-2 rounded-xl border border-amber-900/15 text-sm bg-white focus:outline-none focus:border-berry">
+            <option value="Birthday">Birthday</option>
+            <option value="Anniversary">Anniversary</option>
+            <option value="Kids Party">Kids Party</option>
+            <option value="Surprise Gift">Surprise Gift</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cocoaLight mb-1">Dietary Tag *</label>
+          <select id="newItemDietary" class="w-full px-3 py-2 rounded-xl border border-amber-900/15 text-sm bg-white focus:outline-none focus:border-berry">
+            <option value="Eggless">Eggless</option>
+            <option value="Sugar-Free">Sugar-Free</option>
+            <option value="Classic">Classic</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cocoaLight mb-1">0.5 kg Price (₹) *</label>
+          <input
+            id="newItemPrice"
+            type="number"
+            min="100"
+            step="10"
+            required
+            placeholder="650"
+            class="w-full px-3 py-2 rounded-xl border border-amber-900/15 text-sm focus:outline-none focus:border-berry"
+          />
+        </div>
+
+        <div class="flex items-end gap-2">
+          <div class="w-24">
+            <label class="block text-xs font-semibold text-cocoaLight mb-1">Stock</label>
+            <input
+              id="newItemStock"
+              type="number"
+              min="0"
+              max="99"
+              value="3"
+              required
+              class="w-full px-3 py-2 rounded-xl border border-amber-900/15 text-sm focus:outline-none focus:border-berry"
+            />
+          </div>
+          <button
+            type="submit"
+            class="flex-1 py-2 px-4 rounded-xl bg-berry text-white text-sm font-semibold hover:bg-berryDark transition shadow-sm h-[38px]"
+          >
+            + Add
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Inventory & Ready Today Control Table/Cards -->
+    <section class="bg-white rounded-2xl shadow-sm border border-amber-900/10 overflow-hidden">
+      <div class="p-5 border-b border-amber-900/10 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-cocoa">3. Daily Menu Availability & Stock Counter</h2>
+          <p class="text-xs text-cocoaLight mt-0.5">Toggle "Ready Today" ON/OFF each morning and set exact same-day stock.</p>
+        </div>
+        <span id="adminReadySummary" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
+          0 items ready today
+        </span>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-sand/60 text-xs font-bold uppercase tracking-wider text-cocoaLight border-b border-amber-900/10">
+              <th class="py-3.5 px-5">Item</th>
+              <th class="py-3.5 px-4">Occasion & Diet</th>
+              <th class="py-3.5 px-4">Base Price (0.5 kg)</th>
+              <th class="py-3.5 px-4">Ready Today</th>
+              <th class="py-3.5 px-4">Stock Left Today</th>
+              <th class="py-3.5 px-5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody" class="divide-y divide-amber-900/10 text-sm">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div id="adminMobileCards" class="md:hidden divide-y divide-amber-900/10">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ORDER & WHATSAPP SUMMARY MODAL ==================== -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-amber-900/15 overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+      <!-- Modal Header -->
+      <div class="bg-sand px-5 py-4 border-b border-amber-900/10 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-berry">Same-Day Express Checkout</span>
+          <h3 class="font-serif text-xl font-bold text-cocoa">Customize & Order via WhatsApp</h3>
+        </div>
+        <button
+          onclick="closeOrderModal()"
+          class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-cocoa flex items-center justify-center font-bold text-lg"
+          aria-label="Close modal"
+        >×</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- Selected Item Summary -->
+        <div class="flex items-start justify-between gap-3 bg-cream p-3.5 rounded-xl border border-amber-900/10">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span id="modalOccasionBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Birthday</span>
+              <span id="modalDietaryBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">Eggless</span>
+            </div>
+            <h4 id="modalItemName" class="font-bold text-base text-cocoa">Item Name</h4>
+            <p id="modalWeightSummary" class="text-xs text-cocoaLight mt-0.5">Weight: 0.5 kg • Same-Day Dispatch</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span id="modalTotalPrice" class="text-lg font-bold text-berry">₹650</span>
+            <span id="modalStockBadge" class="block text-[11px] font-medium text-emerald-700">3 left today</span>
+          </div>
+        </div>
+
+        <!-- Customer Customization Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="orderCustomerName" class="block text-xs font-semibold text-cocoa mb-1">Your Name *</label>
+            <input
+              id="orderCustomerName"
+              type="text"
+              placeholder="e.g., Rohan Sharma"
+              oninput="updateWhatsappPreview()"
+              class="w-full px-3 py-2 rounded-xl border border-amber-900/20 text-sm focus:outline-none focus:border-berry"
+            />
+          </div>
+          <div>
+            <label for="orderDeliverySlot" class="block text-xs font-semibold text-cocoa mb-1">Preferred Today Slot</label>
+            <select
+              id="orderDeliverySlot"
+              onchange="updateWhatsappPreview()"
+              class="w-full px-3 py-2 rounded-xl border border-amber-900/20 text-sm bg-white focus:outline-none focus:border-berry"
+            >
+              <option value="Express (Within 2 Hours)">Express (Within 2 Hours)</option>
+              <option value="Evening (5:00 PM - 7:00 PM)">Evening (5:00 PM - 7:00 PM)</option>
+              <option value="Dinner Party (7:00 PM - 9:00 PM)">Dinner Party (7:00 PM - 9:00 PM)</option>
+              <option value="Store Pickup Today">Store Pickup Today</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="orderCakeMessage" class="block text-xs font-semibold text-cocoa mb-1">
+            Message on Cake / Gift Card Note <span class="text-cocoaLight font-normal">(Optional)</span>
+          </label>
+          <input
+            id="orderCakeMessage"
+            type="text"
+            maxlength="60"
+            placeholder="e.g., Happy Birthday Aarav! 🎂"
+            oninput="updateWhatsappPreview()"
+            class="w-full px-3 py-2 rounded-xl border border-amber-900/20 text-sm focus:outline-none focus:border-berry"
+          />
+        </div>
+
+        <!-- Live Formatted WhatsApp Slip Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-cocoaLight">Live WhatsApp Order Slip Preview</span>
+            <button
+              type="button"
+              onclick="copyOrderSlip()"
+              class="text-xs font-semibold text-berry hover:text-berryDark"
+            >
+              Copy Text
+            </button>
+          </div>
+          <pre
+            id="whatsappPreviewBox"
+            class="bg-[#ECE5DD] text-gray-900 p-3.5 rounded-xl text-xs font-sans whitespace-pre-wrap leading-relaxed border border-black/10"
+          ></pre>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <a
+            id="whatsappDirectLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleConfirmWhatsappOrder()"
+            class="flex-1 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm text-center shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <span>💬</span>
+            <span>Send Order on WhatsApp</span>
+          </a>
+          <button
+            type="button"
+            onclick="closeOrderModal()"
+            class="py-3 px-4 rounded-xl border border-amber-900/20 text-cocoa text-sm font-semibold hover:bg-sand transition"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-12 border-t border-amber-900/10 bg-white/70 py-5 px-4 text-center text-xs text-cocoaLight">
+    <p>CrumbFlow SaaS MVP • Built to solve last-minute cake & gift confusion for local bakeries.</p>
+  </footer>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- 1. INITIAL DEFAULT DATA ----------
+    const STORAGE_KEY = 'crumbflow_bakery_saas_v1';
+
+    const DEFAULT_DATA = {
+      settings: {
+        slotsLeft: 4,
+        cutoffTime: '6:00 PM',
+        whatsappNumber: '919876543210'
+      },
+      products: [
+        {
+          id: 'cake-1',
+          name: 'Belgian Chocolate Truffle Cake',
+          occasion: 'Birthday',
+          dietary: 'Eggless',
+          priceHalfKg: 650,
+          readyToday: true,
+          stockLeft: 4,
+          prepNote: 'Fresh morning batch • Ganache glazed',
+          emoji: '🍫'
+        },
+        {
+          id: 'cake-2',
+          name: 'Red Velvet Cream Cheese Heart Cake',
+          occasion: 'Anniversary',
+          dietary: 'Eggless',
+          priceHalfKg: 750,
+          readyToday: true,
+          stockLeft: 2,
+          prepNote: 'Includes gold anniversary topper',
+          emoji: '❤️'
+        },
+        {
+          id: 'cake-3',
+          name: 'Rainbow Sprinkle Funfetti Cake',
+          occasion: 'Kids Party',
+          dietary: 'Eggless',
+          priceHalfKg: 600,
+          readyToday: true,
+          stockLeft: 3,
+          prepNote: 'Vanilla bean sponge + white choc curls',
+          emoji: '🦄'
+        },
+        {
+          id: 'cake-4',
+          name: 'Assorted Brownie & Jar Gift Hamper',
+          occasion: 'Surprise Gift',
+          dietary: 'Eggless',
+          priceHalfKg: 550,
+          readyToday: true,
+          stockLeft: 5,
+          prepNote: 'Ribbon-wrapped box of 4 treats',
+          emoji: '🎁'
+        },
+        {
+          id: 'cake-5',
+          name: 'Dark Cocoa Almond Keto-Friendly Cake',
+          occasion: 'Birthday',
+          dietary: 'Sugar-Free',
+          priceHalfKg: 850,
+          readyToday: true,
+          stockLeft: 2,
+          prepNote: 'Sweetened with stevia & roasted almonds',
+          emoji: '🌿'
+        },
+        {
+          id: 'cake-6',
+          name: 'Classic French Opera Pastry Box',
+          occasion: 'Surprise Gift',
+          dietary: 'Classic',
+          priceHalfKg: 700,
+          readyToday: false,
+          stockLeft: 0,
+          prepNote: 'Almond sponge & espresso buttercream',
+          emoji: '☕'
+        },
+        {
+          id: 'cake-7',
+          name: 'Sugar-Free Berry & Vanilla Celebration Cake',
+          occasion: 'Anniversary',
+          dietary: 'Sugar-Free',
+          priceHalfKg: 820,
+          readyToday: true,
+          stockLeft: 1,
+          prepNote: 'Zero refined sugar • Fresh berry compote',
+          emoji: '🍓'
+        },
+        {
+          id: 'cake-8',
+          name: 'Choco-Chip Dino Theme Bento & Cupcakes',
+          occasion: 'Kids Party',
+          dietary: 'Classic',
+          priceHalfKg: 680,
+          readyToday: false,
+          stockLeft: 0,
+          prepNote: 'Requires 24-hour advance slot',
+          emoji: '🦖'
+        }
+      ]
+    };
+
+    // ---------- 2. APPLICATION STATE ----------
+    let appData = loadState();
+    let activeView = 'customer';
+    let filters = {
+      occasion: 'All',
+      dietary: 'All',
+      readyTodayOnly: true
+    };
+    // Tracks selected weight per product card ('0.5' or '1')
+    let selectedWeights = {};
+    // Active modal item state
+    let currentModalOrder = null;
+
+    const OCCASIONS = ['All', 'Birthday', 'Anniversary', 'Kids Party', 'Surprise Gift'];
+    const DIETARIES = ['All', 'Eggless', 'Sugar-Free', 'Classic'];
+
+    // ---------- 3. STORAGE HELPERS ----------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.products)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to read localStorage:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        console.error('Failed to save localStorage:', err);
+      }
+    }
+
+    function resetDemoData() {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      renderAll();
+      showToast('Demo inventory & slots restored');
+    }
+
+    // ---------- 4. VIEW SWITCHING ----------
+    function switchView(view) {
+      activeView = view;
+      const customerEl = document.getElementById('customerView');
+      const adminEl = document.getElementById('adminView');
+      const tabCustomer = document.getElementById('tabCustomer');
+      const tabAdmin = document.getElementById('tabAdmin');
+
+      if (view === 'customer') {
+        customerEl.classList.remove('hidden');
+        adminEl.classList.add('hidden');
+        tabCustomer.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-berry text-white shadow-sm';
+        tabAdmin.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-amber-100/85 hover:text-white';
+      } else {
+        customerEl.classList.add('hidden');
+        adminEl.classList.remove('hidden');
+        tabAdmin.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-berry text-white shadow-sm';
+        tabCustomer.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-amber-100/85 hover:text-white';
+      }
+      renderAll();
+    }
+
+    // ---------- 5. CUSTOMER STOREFRONT RENDERING ----------
+    function renderSlotBanner() {
+      const { slotsLeft, cutoffTime } = appData.settings;
+      const banner = document.getElementById('slotBanner');
+      const ping = document.getElementById('slotPing');
+      const dot = document.getElementById('slotDot');
+      const title = document.getElementById('slotStatusTitle');
+      const cutoff = document.getElementById('slotCutoffText');
+
+      if (slotsLeft > 0) {
+        banner.className = 'rounded-xl px-4 py-3 border flex items-center gap-3 shrink-0 bg-emerald-50 border-emerald-200 text-emerald-950';
+        ping.classList.remove('hidden');
+        dot.className = 'relative inline-flex rounded-full h-3 w-3 bg-emerald-600';
+        title.textContent = `Same-Day Delivery Open • ${slotsLeft} Slot${slotsLeft === 1 ? '' : 's'} Left Today`;
+        cutoff.textContent = `Order before ${cutoffTime} for guaranteed today dispatch`;
+      } else {
+        banner.className = 'rounded-xl px-4 py-3 border flex items-center gap-3 shrink-0 bg-amber-50 border-amber-200 text-amber-950';
+        ping.classList.add('hidden');
+        dot.className = 'relative inline-flex rounded-full h-3 w-3 bg-amber-500';
+        title.textContent = 'Today Delivery Slots Full • Store Pickup Open';
+        cutoff.textContent = `Next delivery slot opens tomorrow morning`;
+      }
+    }
+
+    function renderFilterPills() {
+      // Occasion pills
+      const occasionContainer = document.getElementById('occasionFilters');
+      occasionContainer.innerHTML = OCCASIONS.map(occ => {
+        const active = filters.occasion === occ;
+        return `
+          <button
+            type="button"
+            onclick="setOccasionFilter('${occ}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+              active
+                ? 'bg-cocoa text-white border-cocoa shadow-xs'
+                : 'bg-cream text-cocoa border-amber-900/15 hover:bg-sand'
+            }"
+          >
+            ${occ}
+          </button>
+        `;
+      }).join('');
+
+      // Dietary pills
+      const dietaryContainer = document.getElementById('dietaryFilters');
+      dietaryContainer.innerHTML = DIETARIES.map(diet => {
+        const active = filters.dietary === diet;
+        return `
+          <button
+            type="button"
+            onclick="setDietaryFilter('${diet}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+              active
+                ? 'bg-berry text-white border-berry shadow-xs'
+                : 'bg-white text-cocoa border-amber-900/15 hover:bg-sand'
+            }"
+          >
+            ${diet === 'Eggless' ? '🟢 ' : ''}${diet}
+          </button>
+        `;
+      }).join('');
+
+      // Ready Today Toggle visual state
+      const toggleBtn = document.getElementById('readyTodayToggle');
+      const knob = document.getElementById('readyTodayKnob');
+      toggleBtn.setAttribute('aria-checked', String(filters.readyTodayOnly));
+      if (filters.readyTodayOnly) {
+        toggleBtn.classList.remove('bg-gray-300');
+        toggleBtn.classList.add('bg-berry');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+      } else {
+        toggleBtn.classList.remove('bg-berry');
+        toggleBtn.classList.add('bg-gray-300');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+      }
+    }
+
+    function getPriceForWeight(baseHalfKgPrice, weight) {
+      // 1 kg is slightly discounted compared to 2x 0.5 kg for realistic bakery pricing
+      if (weight === '1') {
+        return Math.round((baseHalfKgPrice * 1.85) / 10) * 10;
+      }
+      return baseHalfKgPrice;
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById('productGrid');
+      const emptyState = document.getElementById('emptyState');
+      const counter = document.getElementById('resultsCounter');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+
+      const filtered = appData.products.filter(item => {
+        if (filters.occasion !== 'All' && item.occasion !== filters.occasion) return false;
+        if (filters.dietary !== 'All' && item.dietary !== filters.dietary) return false;
+        if (filters.readyTodayOnly && (!item.readyToday || item.stockLeft <= 0)) return false;
+        return true;
+      });
+
+      const hasCustomFilters = filters.occasion !== 'All' || filters.dietary !== 'All' || !filters.readyTodayOnly;
+      resetBtn.classList.toggle('hidden', !hasCustomFilters);
+
+      counter.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'treat' : 'treats'}${
+        filters.readyTodayOnly ? ' ready for today dispatch' : ''
+      }`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const weight = selectedWeights[item.id] || '0.5';
+        const price = getPriceForWeight(item.priceHalfKg, weight);
+        const isAvailableToday = item.readyToday && item.stockLeft > 0;
+
+        const dietaryBadgeStyle =
+          item.dietary === 'Eggless'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : item.dietary === 'Sugar-Free'
+            ? 'bg-sky-50 text-sky-800 border-sky-200'
+            : 'bg-amber-50 text-amber-900 border-amber-200';
+
+        return `
+          <article class="bg-white rounded-2xl border border-amber-900/10 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden">
+            <div>
+              <!-- Visual Top Banner -->
+              <div class="relative bg-gradient-to-br from-sand via-cream to-amber-50 px-5 pt-5 pb-4 border-b border-amber-900/10">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-cocoa border border-amber-900/10">
+                    ${item.occasion}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${dietaryBadgeStyle}">
+                    ${item.dietary === 'Eggless' ? '● ' : ''}${item.dietary}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-3.5">
+                  <div class="w-14 h-14 rounded-2xl bg-white shadow-xs border border-amber-900/10 flex items-center justify-center text-3xl shrink-0">
+                    ${item.emoji || '🎂'}
+                  </div>
+                  <div>
+                    <h3 class="font-serif text-lg font-bold text-cocoa leading-snug">${escapeHtml(item.name)}</h3>
+                    <p class="text-xs text-cocoaLight mt-0.5">${escapeHtml(item.prepNote || 'Freshly baked in small batches')}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Body: Stock Status & Weight Selector -->
+              <div class="p-5 space-y-4">
+                <!-- Same-Day Availability Pill -->
+                <div class="flex items-center justify-between">
+                  ${
+                    isAvailableToday
+                      ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                          ⚡ Ready Today • ${item.stockLeft} left
+                        </span>`
+                      : `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                          🗓️ Next-Day Pre-Order
+                        </span>`
+                  }
+                  <span class="text-xl font-bold text-cocoa">₹${price}</span>
+                </div>
+
+                <!-- Weight Selector -->
+                <div>
+                  <span class="block text-[11px] font-semibold uppercase tracking-wider text-cocoaLight mb-1.5">Select Size</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onclick="selectProductWeight('${item.id}', '0.5')"
+                      class="py-2 px-3 rounded-xl text-xs font-semibold border transition ${
+                        weight === '0.5'
+                          ? 'bg-cocoa text-white border-cocoa'
+                          : 'bg-cream text-cocoa border-amber-900/15 hover:bg-sand'
+                      }"
+                    >
+                      0.5 kg (4–6 pax)
+                    </button>
+                    <button
+                      type="button"
+                      onclick="selectProductWeight('${item.id}', '1')"
+                      class="py-2 px-3 rounded-xl text-xs font-semibold border transition ${
+                        weight === '1'
+                          ? 'bg-cocoa text-white border-cocoa'
+                          : 'bg-cream text-cocoa border-amber-900/15 hover:bg-sand'
+                      }"
+                    >
+                      1.0 kg (8–12 pax)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer CTA -->
+            <div class="px-5 pb-5">
+              <button
+                type="button"
+                onclick="openOrderModal('${item.id}')"
+                class="w-full py-3 px-4 rounded-xl bg-berry hover:bg-berryDark text-white font-semibold text-sm shadow-xs transition flex items-center justify-center gap-2 active:scale-[0.99]"
+              >
+                <span>Order via WhatsApp</span>
+                <span>→</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---------- 6. FILTER & PRODUCT CARD HANDLERS ----------
+    function setOccasionFilter(occ) {
+      filters.occasion = occ;
+      renderFilterPills();
+      renderProductGrid();
+    }
+
+    function setDietaryFilter(diet) {
+      filters.dietary = diet;
+      renderFilterPills();
+      renderProductGrid();
+    }
+
+    function toggleReadyTodayFilter() {
+      filters.readyTodayOnly = !filters.readyTodayOnly;
+      renderFilterPills();
+      renderProductGrid();
+    }
+
+    function resetCustomerFilters() {
+      filters = {
+        occasion: 'All',
+        dietary: 'All',
+        readyTodayOnly: true
+      };
+      renderFilterPills();
+      renderProductGrid();
+    }
+
+    function selectProductWeight(productId, weight) {
+      selectedWeights[productId] = weight;
+      renderProductGrid();
+    }
+
+    // ---------- 7. ORDER MODAL & WHATSAPP SUMMARY ----------
+    function openOrderModal(productId) {
+      const product = appData.products.find(p => p.id === productId);
+      if (!product) return;
+
+      const weight = selectedWeights[product.id] || '0.5';
+      const price = getPriceForWeight(product.priceHalfKg, weight);
+      const isAvailableToday = product.readyToday && product.stockLeft > 0;
+
+      currentModalOrder = {
+        product,
+        weight,
+        price,
+        isAvailableToday
+      };
+
+      document.getElementById('modalOccasionBadge').textContent = product.occasion;
+      document.getElementById('modalDietaryBadge').textContent = product.dietary;
+      document.getElementById('modalItemName').textContent = product.name;
+      document.getElementById('modalWeightSummary').textContent = `Size: ${weight} kg • ${
+        isAvailableToday ? 'Ready Today Dispatch' : 'Next-Day Pre-Order'
+      }`;
+      document.getElementById('modalTotalPrice').textContent = `₹${price}`;
+      document.getElementById('modalStockBadge').textContent = isAvailableToday
+        ? `${product.stockLeft} left today`
+        : 'Advance order';
+
+      updateWhatsappPreview();
+
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentModalOrder = null;
+    }
+
+    function buildOrderSlipText() {
+      if (!currentModalOrder) return '';
+      const { product, weight, price, isAvailableToday } = currentModalOrder;
+      const customerName = document.getElementById('orderCustomerName').value.trim() || 'Guest Customer';
+      const slot = document.getElementById('orderDeliverySlot').value;
+      const cakeMsg = document.getElementById('orderCakeMessage').value.trim();
+
+      const lines = [
+        `🎂 *NEW EXPRESS BAKERY ORDER*`,
+        `-----------------------------`,
+        `*Item:* ${product.name}`,
+        `*Occasion:* ${product.occasion}`,
+        `*Dietary:* ${product.dietary}`,
+        `*Weight:* ${weight} kg`,
+        `*Dispatch:* ${isAvailableToday ? 'Ready Today (Same-Day)' : 'Next-Day Pre-Order'}`,
+        `*Preferred Slot:* ${slot}`,
+        cakeMsg ? `*Cake / Card Note:* "${cakeMsg}"` : `*Cake / Card Note:* None`,
+        `*Estimated Total:* ₹${price}`,
+        `-----------------------------`,
+        `*Customer:* ${customerName}`,
+        `Please confirm availability & share UPI link!`
+      ];
+
+      return lines.join('\n');
+    }
+
+    function updateWhatsappPreview() {
+      const slip = buildOrderSlipText();
+      document.getElementById('whatsappPreviewBox').textContent = slip;
+
+      const phone = (appData.settings.whatsappNumber || '919876543210').replace(/\D/g, '');
+      const encodedText = encodeURIComponent(slip);
+      document.getElementById('whatsappDirectLink').href = `https://wa.me/${phone}?text=${encodedText}`;
+    }
+
+    function copyOrderSlip() {
+      const text = buildOrderSlipText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Order summary copied to clipboard');
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Order summary copied to clipboard');
+      }
+    }
+
+    function handleConfirmWhatsappOrder() {
+      showToast('Opening WhatsApp with pre-filled slip...');
+    }
+
+    // ---------- 8. BAKERY OWNER ADMIN RENDERING & ACTIONS ----------
+    function renderAdminDashboard() {
+      // Sync top settings
+      document.getElementById('adminSlotsCount').textContent = appData.settings.slotsLeft;
+      document.getElementById('adminCutoffInput').value = appData.settings.cutoffTime;
+      document.getElementById('adminWhatsappInput').value = appData.settings.whatsappNumber;
+
+      const readyCount = appData.products.filter(p => p.readyToday && p.stockLeft > 0).length;
+      document.getElementById('adminReadySummary').textContent = `${readyCount} of ${appData.products.length} items live for today`;
+
+      // Desktop table rows
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = appData.products.map(item => {
+        return `
+          <tr class="hover:bg-cream/60 transition">
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${item.emoji || '🎂'}</span>
+                <div>
+                  <p class="font-bold text-cocoa">${escapeHtml(item.name)}</p>
+                  <p class="text-xs text-cocoaLight">${escapeHtml(item.prepNote || '')}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-sand text-cocoa mr-1">${item.occasion}</span>
+              <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${item.dietary}</span>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-cocoa">₹${item.priceHalfKg}</td>
+            <td class="py-3.5 px-4">
+              <button
+                type="button"
+                onclick="toggleItemReadyToday('${item.id}')"
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                  item.readyToday ? 'bg-emerald-600' : 'bg-gray-300'
+                }"
+                aria-label="Toggle Ready Today"
+              >
+                <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                  item.readyToday ? 'translate-x-5' : 'translate-x-0'
+                }"></span>
+              </button>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-2 bg-sand/70 px-2 py-1 rounded-lg border border-amber-900/10">
+                <button
+                  type="button"
+                  onclick="adjustItemStock('${item.id}', -1)"
+                  class="w-7 h-7 rounded-md bg-white border border-amber-900/15 font-bold text-cocoa hover:bg-cream"
+                >−</button>
+                <span class="w-6 text-center font-bold text-cocoa">${item.stockLeft}</span>
+                <button
+                  type="button"
+                  onclick="adjustItemStock('${item.id}', 1)"
+                  class="w-7 h-7 rounded-md bg-white border border-amber-900/15 font-bold text-cocoa hover:bg-cream"
+                >+</button>
+              </div>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <button
+                type="button"
+                onclick="deleteProduct('${item.id}')"
+                class="text-xs font-semibold text-red-600 hover:text-red-800 px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition"
+              >
+                Remove
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile cards
+      const mobileCards = document.getElementById('adminMobileCards');
+      mobileCards.innerHTML = appData.products.map(item => {
+        return `
+          <div class="p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${item.emoji || '🎂'}</span>
+                <div>
+                  <h4 class="font-bold text-sm text-cocoa">${escapeHtml(item.name)}</h4>
+                  <p class="text-xs text-cocoaLight">${item.occasion} • ${item.dietary} • ₹${item.priceHalfKg}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="deleteProduct('${item.id}')"
+                class="text-xs text-red-600 font-semibold px-2 py-1"
+              >Remove</button>
+            </div>
+
+            <div class="flex items-center justify-between bg-sand/50 p-2.5 rounded-xl">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-cocoa">Ready Today:</span>
+                <button
+                  type="button"
+                  onclick="toggleItemReadyToday('${item.id}')"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                    item.readyToday ? 'bg-emerald-600' : 'bg-gray-300'
+                  }"
+                >
+                  <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                    item.readyToday ? 'translate-x-5' : 'translate-x-0'
+                  }"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-cocoaLight">Stock:</span>
+                <button
+                  type="button"
+                  onclick="adjustItemStock('${item.id}', -1)"
+                  class="w-7 h-7 rounded-lg bg-white border border-amber-900/15 font-bold"
+                >−</button>
+                <span class="w-5 text-center text-sm font-bold">${item.stockLeft}</span>
+                <button
+                  type="button"
+                  onclick="adjustItemStock('${item.id}', 1)"
+                  class="w-7 h-7 rounded-lg bg-white border border-amber-900/15 font-bold"
+                >+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDeliverySlots(delta) {
+      const next = Math.max(0, Math.min(50, appData.settings.slotsLeft + delta));
+      appData.settings.slotsLeft = next;
+      saveState();
+      renderAll();
+      showToast(`Same-day slots updated to ${next}`);
+    }
+
+    function updateCutoffTime(val) {
+      const cleaned = val.trim() || '6:00 PM';
+      appData.settings.cutoffTime = cleaned;
+      saveState();
+      renderAll();
+      showToast(`Cutoff time set to ${cleaned}`);
+    }
+
+    function updateWhatsappNumber(val) {
+      const cleaned = val.replace(/\D/g, '') || '919876543210';
+      appData.settings.whatsappNumber = cleaned;
+      saveState();
+      showToast('WhatsApp order number updated');
+    }
+
+    function toggleItemReadyToday(id) {
+      const item = appData.products.find(p => p.id === id);
+      if (!item) return;
+      item.readyToday = !item.readyToday;
+      // If toggled ON while stock was 0, automatically give 2 stock so it shows up immediately
+      if (item.readyToday && item.stockLeft === 0) {
+        item.stockLeft = 2;
+      }
+      saveState();
+      renderAll();
+      showToast(`${item.name}: ${item.readyToday ? 'Live for Today' : 'Hidden from Today'}`);
+    }
+
+    function adjustItemStock(id, delta) {
+      const item = appData.products.find(p => p.id === id);
+      if (!item) return;
+      item.stockLeft = Math.max(0, Math.min(99, item.stockLeft + delta));
+      if (item.stockLeft === 0) {
+        item.readyToday = false;
+      } else if (delta > 0 && !item.readyToday) {
+        item.readyToday = true;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function handleAddProduct(event) {
+      event.preventDefault();
+      const name = document.getElementById('newItemName').value.trim();
+      const occasion = document.getElementById('newItemOccasion').value;
+      const dietary = document.getElementById('newItemDietary').value;
+      const priceHalfKg = parseInt(document.getElementById('newItemPrice').value, 10) || 650;
+      const stockLeft = Math.max(0, parseInt(document.getElementById('newItemStock').value, 10) || 0);
+
+      if (!name) return;
+
+      const emojiMap = {
+        'Birthday': '🎂',
+        'Anniversary': '💝',
+        'Kids Party': '🧁',
+        'Surprise Gift': '🎁'
+      };
+
+      const newProduct = {
+        id: 'cake-' + Date.now(),
+        name,
+        occasion,
+        dietary,
+        priceHalfKg,
+        readyToday: stockLeft > 0,
+        stockLeft,
+        prepNote: 'Freshly added to today’s counter',
+        emoji: emojiMap[occasion] || '🎂'
+      };
+
+      appData.products.unshift(newProduct);
+      saveState();
+      document.getElementById('addProductForm').reset();
+      document.getElementById('newItemStock').value = '3';
+      renderAll();
+      showToast(`Added "${name}" to storefront`);
+    }
+
+    function deleteProduct(id) {
+      appData.products = appData.products.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('Item removed from menu');
+    }
+
+    // ---------- 9. UTILITIES & INITIALIZATION ----------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function renderAll() {
+      renderSlotBanner();
+      renderFilterPills();
+      renderProductGrid();
+      renderAdminDashboard();
+    }
+
+    // Close modal when clicking backdrop or pressing Escape
+    document.getElementById('orderModal').addEventListener('click', function (e) {
+      if (e.target === this) closeOrderModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeOrderModal();
+    });
+
+    // Boot app
+    renderAll();
+  </script>
+</body>
+</html>
+```
